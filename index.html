@@ -4,9 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NQ Kho" />
   <title>NQ Quản Lí Kho — Quản lý thông minh Offline</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
   <style>
     :root {
       --primary: #1d4ed8;
@@ -290,6 +294,135 @@
     .insight-item.danger { border-left-color: var(--danger); }
     .insight-item.good { border-left-color: var(--success); }
 
+    /* Download Center Styles */
+    .download-hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .download-hero h2 { font-size: 22px; margin: 10px 0 8px; line-height: 1.3; }
+    .download-hero p { font-size: 14px; color: #dbeafe; max-width: 640px; }
+    .download-hero .btn-hero {
+      background: #ffffff;
+      color: #1d4ed8;
+      font-weight: 800;
+      padding: 12px 20px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .download-hero .btn-hero:hover { background: #eff6ff; }
+
+    .inapp-warning {
+      display: none;
+      background: #fef3c7;
+      border: 2px solid #f59e0b;
+      color: #78350f;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 14px;
+    }
+
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .device-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      transition: all 0.2s;
+    }
+    .device-card.current-device {
+      border-color: var(--primary);
+      background: #f8fbff;
+    }
+    .device-card.pulse-highlight {
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.3);
+      border-color: var(--primary);
+    }
+    .device-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .device-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .device-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .step-list {
+      padding-left: 18px;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 4px 0 8px;
+    }
+    .device-card .btn { margin-top: auto; width: 100%; }
+
+    .qr-share-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 22px;
+    }
+    .qr-frame {
+      width: 170px;
+      height: 170px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      flex-shrink: 0;
+    }
+    .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
+    .qr-fallback {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 10px;
+    }
+
     /* Transaction Mode Tabs */
     .mode-tabs {
       display: flex;
@@ -386,7 +519,7 @@
         width: 100%;
         height: 64px;
         flex-direction: row;
-        padding: 6px;
+        padding: 6px 4px;
         z-index: 40;
       }
       .brand, .sidebar-footer { display: none; }
@@ -394,8 +527,8 @@
         flex: 1;
         flex-direction: column;
         gap: 2px;
-        padding: 6px 4px;
-        font-size: 11px;
+        padding: 6px 2px;
+        font-size: 10.5px;
         justify-content: center;
         text-align: center;
         margin-bottom: 0;
@@ -419,7 +552,8 @@
       <button class="nav-btn active" data-view="dashboard">📊 Tổng quan</button>
       <button class="nav-btn" data-view="inventory">📦 Kho hàng</button>
       <button class="nav-btn" data-view="transactions">🔄 Nhập / Xuất</button>
-      <button class="nav-btn" data-view="report">💰 Tài chính & Cài đặt</button>
+      <button class="nav-btn" data-view="report">💰 Tài chính</button>
+      <button class="nav-btn" data-view="download">📲 Tải App</button>
 
       <div class="sidebar-footer">
         Dữ liệu lưu an toàn trực tiếp trên máy của bạn. Không cần Internet vẫn bán hàng bình thường.
@@ -434,7 +568,8 @@
           <span class="badge badge-green" id="networkStatusBadge">● Trực tuyến</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-outline btn-sm" id="btnInstallApp" style="display:none;">📲 Cài đặt App</button>
+          <button class="btn btn-outline btn-sm" id="btnInstallApp" style="display:none;">📲 Cài nhanh</button>
+          <button class="btn btn-outline btn-sm" onclick="window.NQApp.switchView('download')">⬇️ Tải mọi thiết bị</button>
           <button class="btn btn-primary btn-sm" id="btnQuickSale">+ Bán hàng nhanh</button>
         </div>
       </header>
@@ -657,6 +792,140 @@
             </p>
           </div>
         </section>
+
+        <!-- VIEW 5: DOWNLOAD CENTER (ALL DEVICES) -->
+        <section id="view-download" class="view-section">
+          <div class="inapp-warning" id="inAppBrowserWarning">
+            <strong>⚠️ Bạn đang mở link bên trong Zalo / Facebook / Messenger!</strong><br />
+            Trình duyệt tích hợp bên trong các ứng dụng này chưa hỗ trợ tải app về màn hình chính. Hãy bấm <strong>dấu ba chấm (...)</strong> ở góc màn hình → chọn <strong>Mở bằng trình duyệt (Chrome hoặc Safari)</strong> để cài đặt ngay.
+          </div>
+
+          <div class="download-hero">
+            <div>
+              <span class="badge badge-blue" id="installStatusBadge" style="background:rgba(255,255,255,0.18); color:#fff;">
+                ⚡ Đang kiểm tra thiết bị...
+              </span>
+              <h2 id="downloadHeroTitle">Tải NQ Quản Lí Kho cho mọi thiết bị</h2>
+              <p id="downloadHeroDesc">
+                Cài trực tiếp ra màn hình chính máy tính và điện thoại. Chạy mượt 100% không cần mạng, tự động cập nhật tính năng mới, nhẹ máy không tốn dung lượng.
+              </p>
+              <div style="margin-top:10px; font-size:13px; color:#93c5fd;">
+                Thiết bị hiện tại của bạn: <strong id="detectedDeviceText" style="color:#fff;">Đang nhận diện...</strong>
+              </div>
+            </div>
+            <div>
+              <button class="btn-hero" id="btnMainInstallNow">⬇️ Cài đặt ngay lên máy này</button>
+            </div>
+          </div>
+
+          <div class="device-grid">
+            <!-- Windows -->
+            <div class="device-card" data-os="windows">
+              <div class="device-top">
+                <div class="device-name">
+                  <div class="device-icon">🖥️</div>
+                  <div>
+                    <div>Windows (PC / Laptop)</div>
+                    <div style="font-size:12px; font-weight:500; color:var(--muted);">Windows 10 / 11 · Chrome, Edge</div>
+                  </div>
+                </div>
+                <span class="badge badge-blue current-tag" style="display:none;">Máy này</span>
+              </div>
+              <ol class="step-list">
+                <li>Mở phần mềm bằng trình duyệt <strong>Chrome</strong> hoặc <strong>Microsoft Edge</strong>.</li>
+                <li>Bấm nút <strong>Cài đặt cho Windows</strong> bên dưới (hoặc bấm biểu tượng <strong>⬇️ Cài đặt</strong> ở góc phải thanh địa chỉ web).</li>
+                <li>Biểu tượng <strong>NQ Quản Lí Kho</strong> sẽ hiện ngay ngoài màn hình Desktop và Start Menu.</li>
+              </ol>
+              <button class="btn btn-primary" data-install-os="windows">⬇️ Cài đặt cho Windows</button>
+            </div>
+
+            <!-- Android -->
+            <div class="device-card" data-os="android">
+              <div class="device-top">
+                <div class="device-name">
+                  <div class="device-icon">🤖</div>
+                  <div>
+                    <div>Điện thoại Android</div>
+                    <div style="font-size:12px; font-weight:500; color:var(--muted);">Samsung, Oppo, Xiaomi, Vivo...</div>
+                  </div>
+                </div>
+                <span class="badge badge-blue current-tag" style="display:none;">Máy này</span>
+              </div>
+              <ol class="step-list">
+                <li>Mở đường link này bằng trình duyệt <strong>Google Chrome</strong>.</li>
+                <li>Bấm nút <strong>Cài đặt cho Android</strong> bên dưới (hoặc bấm dấu <strong>3 chấm ⋮</strong> góc trên phải → chọn <strong>Cài đặt ứng dụng</strong>).</li>
+                <li>Bấm <strong>Cài đặt</strong> để đưa app ra màn hình chính như tải từ CH Play.</li>
+              </ol>
+              <button class="btn btn-primary" data-install-os="android">⬇️ Cài đặt cho Android</button>
+            </div>
+
+            <!-- iPhone / iPad -->
+            <div class="device-card" data-os="ios">
+              <div class="device-top">
+                <div class="device-name">
+                  <div class="device-icon">📱</div>
+                  <div>
+                    <div>iPhone / iPad (iOS)</div>
+                    <div style="font-size:12px; font-weight:500; color:var(--muted);">Trình duyệt Safari mặc định</div>
+                  </div>
+                </div>
+                <span class="badge badge-blue current-tag" style="display:none;">Máy này</span>
+              </div>
+              <ol class="step-list">
+                <li>Mở đường link này bằng trình duyệt <strong>Safari</strong> trên iPhone/iPad.</li>
+                <li>Bấm vào nút <strong>Chia sẻ (biểu tượng ô vuông có mũi tên lên ⬆️)</strong> ở cạnh dưới màn hình.</li>
+                <li>Kéo xuống chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</li>
+              </ol>
+              <button class="btn btn-outline" data-install-os="ios">🍎 Hướng dẫn cài trên iPhone</button>
+            </div>
+
+            <!-- MacBook / macOS -->
+            <div class="device-card" data-os="macos">
+              <div class="device-top">
+                <div class="device-name">
+                  <div class="device-icon">💻</div>
+                  <div>
+                    <div>MacBook / iMac (macOS)</div>
+                    <div style="font-size:12px; font-weight:500; color:var(--muted);">Chrome, Edge hoặc Safari</div>
+                  </div>
+                </div>
+                <span class="badge badge-blue current-tag" style="display:none;">Máy này</span>
+              </div>
+              <ol class="step-list">
+                <li>Nếu dùng <strong>Chrome / Edge</strong>: Bấm nút bên dưới hoặc bấm biểu tượng cài đặt ở thanh địa chỉ.</li>
+                <li>Nếu dùng <strong>Safari (macOS Sonoma trở lên)</strong>: Trên thanh menu chọn <strong>Tệp (File)</strong> → <strong>Thêm vào Dock</strong>.</li>
+                <li>Mở nhanh ngay từ thanh Dock giống ứng dụng gốc trên Mac.</li>
+              </ol>
+              <button class="btn btn-primary" data-install-os="macos">⬇️ Cài đặt cho MacBook</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">🔗 Cài nhanh sang điện thoại hoặc gửi cho nhân viên</div>
+            </div>
+            <div class="qr-share-box">
+              <div class="qr-frame">
+                <img id="appQrImage" alt="Mã QR tải NQ Quản Lí Kho" />
+                <div class="qr-fallback" id="appQrFallback">
+                  Bật Internet để hiển thị mã QR quét nhanh sang điện thoại.
+                </div>
+              </div>
+              <div style="flex:1; min-width:240px;">
+                <p style="font-size:14px; color:#334155; margin-bottom:12px;">
+                  <strong>Cách nhanh nhất để cài sang điện thoại:</strong> Mở camera điện thoại (hoặc Zalo quét mã) chiếu vào mã QR bên trái để mở thẳng trang tải phần mềm, hoặc bấm sao chép đường link bên dưới gửi cho nhân viên.
+                </p>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <input type="text" id="shareAppUrlInput" readonly style="flex:1; min-width:200px; background:#f8fafc;" />
+                  <button class="btn btn-primary" id="btnCopyAppLink">📋 Sao chép link tải</button>
+                </div>
+                <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+                  Ưu điểm: Dung lượng siêu nhẹ (&lt;1 MB), không cần chờ duyệt qua CH Play/App Store, mỗi lần bạn nâng cấp tính năng mới trên hệ thống, tất cả thiết bị của khách sẽ tự động nhận bản cập nhật khi có mạng.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -748,5 +1017,6 @@
 
   <script src="./db.js"></script>
   <script src="./app.js"></script>
+  <script src="./install.js"></script>
 </body>
 </html>
