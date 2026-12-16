@@ -1,11 +1,12 @@
-const CACHE_NAME = 'nq-quan-li-kho-v1';
+const CACHE_NAME = 'nq-quan-li-kho-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
   './db.js',
-  './app.js'
+  './app.js',
+  './install.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -30,6 +31,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  if (!event.request.url.startsWith(self.location.origin)) return;
 
   event.respondWith(
     fetch(event.request)
