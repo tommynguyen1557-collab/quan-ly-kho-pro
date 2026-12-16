@@ -1,10 +1,12 @@
-const CACHE_NAME = 'nq-quan-li-kho-v2';
+const CACHE_NAME = 'nq-quan-li-kho-v3';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './icon.svg',
   './db.js',
+  './license.js',
+  './scanner-print.js',
   './app.js',
   './install.js'
 ];
