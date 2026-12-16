@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Bản Quyền — NQ Quản Lí Kho</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --dark: #0f172a;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+    .header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header h1 { font-size: 20px; }
+    .header p { font-size: 13px; color: #93c5fd; }
+    .container { max-width: 1120px; margin: 22px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .card-title { font-size: 16px; font-weight: 800; margin-bottom: 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; color: var(--primary); }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    label { font-size: 13px; font-weight: 600; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; border-color: var(--border); color: var(--dark); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .badge { display:inline-flex; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
+    .badge-green { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); }
+    .badge-blue { background: #eff6ff; color: var(--primary); }
+    .result-box {
+      background: #eff6ff;
+      border: 2px solid #93c5fd;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 16px;
+      display: none;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px;
+      background: #0f172a; color: #fff; padding: 12px 18px;
+      border-radius: 10px; font-size: 13.5px; font-weight: 600;
+      display: none; z-index: 99;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>👑 Trang Quản Trị Bản Quyền — NQ Quản Lí Kho</h1>
+      <p>Công cụ tạo Mã Kích Hoạt (1 năm / Trọn đời) chuẩn mã hóa ECDSA P-256 dành riêng cho Chủ phần mềm</p>
+    </div>
+    <a href="./index.html" class="btn btn-outline" style="text-decoration:none;">← Quay lại Phần mềm</a>
+  </header>
+
+  <main class="container">
+    <!-- BƯỚC 1: KHÓA CHỦ -->
+    <section class="card">
+      <div class="card-title">
+        <span>🔐 1. Thiết lập Khóa Chủ Bảo Mật (Chỉ làm 1 lần duy nhất)</span>
+        <span class="badge badge-warn" id="masterKeyStatusBadge">Chưa tạo Khóa Chủ</span>
+      </div>
+      <p style="font-size:13.5px; color:#334155; margin-bottom:14px;">
+        <strong>Cơ chế an toàn tuyệt đối:</strong> <strong>Khóa Bí Mật</strong> chỉ lưu trên máy tính này của bạn để đúc mã bản quyền (KHÔNG bao giờ tải lên GitHub). Bạn chỉ cần copy dòng <strong>Khóa Công Khai</strong> bên dưới dán vào dòng số 3 của tệp <code>license.js</code> trên GitHub để phần mềm kiểm tra mã.
+      </p>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-primary" id="btnGenerateMasterKey">⚡ Tạo Khóa Chủ Mới</button>
+        <button class="btn btn-success" id="btnExportMasterKey" disabled>💾 Tải tệp sao lưu Khóa Chủ (Quan trọng)</button>
+        <button class="btn btn-outline" id="btnImportMasterKeyTrigger">📂 Nạp lại Khóa Chủ từ tệp</button>
+        <input type="file" id="importMasterKeyFile" accept=".json" style="display:none;" />
+      </div>
+
+      <div id="publicKeyArea" style="display:none;">
+        <label for="publicKeyCodeBox">Copy nguyên dòng dưới đây thay thế cho dòng <code>const NQ_PUBLIC_KEY_JWK = null;</code> trong tệp <code>license.js</code>:</label>
+        <textarea id="publicKeyCodeBox" rows="3" readonly style="margin-top:6px; background:#f8fafc;"></textarea>
+        <button class="btn btn-primary btn-sm" id="btnCopyPublicKey" style="margin-top:8px;">📋 Copy dòng Khóa Công Khai</button>
+      </div>
+    </section>
+
+    <!-- BƯỚC 2: TẠO MÃ KÍCH HOẠT -->
+    <section class="card">
+      <div class="card-title">
+        <span>🔑 2. Cấp Mã Kích Hoạt Bản Quyền cho Khách Hàng</span>
+      </div>
+      <form id="issueLicenseForm">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="custName">Tên khách hàng / Cửa hàng *</label>
+            <input type="text" id="custName" placeholder="VD: Tạp hóa Minh Anh" required />
+          </div>
+          <div class="form-group">
+            <label for="custPhone">Số điện thoại / Zalo khách hàng</label>
+            <input type="text" id="custPhone" placeholder="VD: 0912345678" />
+          </div>
+          <div class="form-group">
+            <label for="licPlan">Chọn gói bản quyền *</label>
+            <select id="licPlan">
+              <option value="1Y">Gói 1 Năm (365 ngày)</option>
+              <option value="LIFE">Gói Trọn Đời (Vĩnh viễn)</option>
+              <option value="6M">Gói 6 Tháng (180 ngày)</option>
+              <option value="1M">Gói 1 Tháng (30 ngày)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="licPrice">Số tiền thu của khách (VNĐ)</label>
+            <input type="number" id="licPrice" min="0" step="10000" value="490000" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="custDeviceId">Mã máy của khách (VD: NQ-A8K2-P9M1)</label>
+            <input type="text" id="custDeviceId" placeholder="Dán Mã máy khách gửi qua Zalo..." style="text-transform:uppercase;" />
+          </div>
+          <div class="form-group" style="justify-content:center;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:18px;">
+              <input type="checkbox" id="allowAnyDevice" style="width:auto;" />
+              <span>Tạo mã mở (không khóa theo 1 Mã máy)</span>
+            </label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="font-size:15px; padding:11px 20px;">
+          ✨ Tạo Mã Kích Hoạt Ngay
+        </button>
+      </form>
+
+      <div class="result-box" id="generatedResultBox">
+        <div style="font-weight:800; color:#1e3a8a; margin-bottom:8px;">✅ Đã tạo Mã Kích Hoạt thành công!</div>
+        <textarea id="generatedKeyOutput" rows="3" readonly></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+          <button class="btn btn-primary btn-sm" id="btnCopyKeyOnly">📋 Copy Mã kích hoạt</button>
+          <button class="btn btn-success btn-sm" id="btnCopyZaloMessage">💬 Copy tin nhắn mẫu gửi Zalo khách</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BƯỚC 3: THỐNG KÊ & DANH SÁCH KHÁCH HÀNG -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Tổng số mã đã cấp</div>
+        <div class="kpi-val" id="statTotalIssued">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Gói Trọn đời / 1 Năm</div>
+        <div class="kpi-val" id="statPlanSplit">0 / 0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Tổng doanh thu bán bản quyền</div>
+        <div class="kpi-val" style="color:var(--success);" id="statTotalRevenue">0 ₫</div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>📒 3. Sổ Quản Lý Khách Đã Mua Bản Quyền</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" id="btnExportLedger">💾 Sao lưu sổ khách</button>
+          <button class="btn btn-outline btn-sm" id="btnImportLedgerTrigger">📂 Khôi phục sổ khách</button>
+          <input type="file" id="importLedgerFile" accept=".json" style="display:none;" />
+        </div>
+      </div>
+
+      <div class="form-group" style="max-width:340px;">
+        <input type="text" id="searchLedger" placeholder="Tìm theo tên khách, SĐT hoặc Mã máy..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngày cấp</th>
+              <th>Khách hàng</th>
+              <th>Gói & Hạn dùng</th>
+              <th>Mã máy</th>
+              <th>Giá thu</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="ledgerTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const KEY_STORAGE = 'nq_admin_master_keypair_v1';
+      const LEDGER_STORAGE = 'nq_admin_license_ledger_v1';
+
+      let masterKeyPair = null; // { publicJwk, privateJwk }
+      let ledger = [];
+      let lastGeneratedRecord = null;
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(() => t.classList.remove('show'), 2800);
+      }
+
+      function bytesToBase64Url(bytes) {
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function formatVND(n) {
+        return (Number(n) || 0).toLocaleString('vi-VN') + ' ₫';
+      }
+
+      function formatDate(ts) {
+        if (!ts) return 'Trọn đời';
+        return new Date(ts).toLocaleDateString('vi-VN');
+      }
+
+      function planName(code) {
+        return { LIFE: 'Trọn đời', '1Y': '1 Năm', '6M': '6 Tháng', '1M': '1 Tháng' }[code] || code;
+      }
+
+      function loadState() {
+        try {
+          const savedKey = localStorage.getItem(KEY_STORAGE);
+          if (savedKey) masterKeyPair = JSON.parse(savedKey);
+        } catch {}
+        try {
+          const savedLedger = localStorage.getItem(LEDGER_STORAGE);
+          if (savedLedger) ledger = JSON.parse(savedLedger);
+        } catch {}
+      }
+
+      function saveLedger() {
+        localStorage.setItem(LEDGER_STORAGE, JSON.stringify(ledger));
+      }
+
+      function updateMasterKeyUI() {
+        const badge = document.getElementById('masterKeyStatusBadge');
+        const exportBtn = document.getElementById('btnExportMasterKey');
+        const pubArea = document.getElementById('publicKeyArea');
+        const pubBox = document.getElementById('publicKeyCodeBox');
+
+        if (masterKeyPair && masterKeyPair.publicJwk && masterKeyPair.privateJwk) {
+          badge.className = 'badge badge-green';
+          badge.textContent = '✓ Đã sẵn sàng Khóa Chủ trên máy này';
+          exportBtn.disabled = false;
+          pubArea.style.display = 'block';
+          pubBox.value = 'const NQ_PUBLIC_KEY_JWK = ' + JSON.stringify(masterKeyPair.publicJwk) + ';';
+        } else {
+          badge.className = 'badge badge-warn';
+          badge.textContent = 'Chưa tạo Khóa Chủ';
+          exportBtn.disabled = true;
+          pubArea.style.display = 'none';
+        }
+      }
+
+      function renderLedger() {
+        const kw = (document.getElementById('searchLedger').value || '').trim().toLowerCase();
+        const filtered = ledger.filter((r) => {
+          if (!kw) return true;
+          return (
+            (r.customerName || '').toLowerCase().includes(kw) ||
+            (r.phone || '').toLowerCase().includes(kw) ||
+            (r.deviceId || '').toLowerCase().includes(kw)
+          );
+        });
+
+        const lifeCount = ledger.filter((r) => r.plan === 'LIFE').length;
+        const yearCount = ledger.filter((r) => r.plan === '1Y').length;
+        const totalRev = ledger.reduce((s, r) => s + (Number(r.price) || 0), 0);
+
+        document.getElementById('statTotalIssued').textContent = String(ledger.length);
+        document.getElementById('statPlanSplit').textContent = `${lifeCount} / ${yearCount}`;
+        document.getElementById('statTotalRevenue').textContent = formatVND(totalRev);
+
+        const tbody = document.getElementById('ledgerTableBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:24px; color:#64748b;">Chưa có mã bản quyền nào được cấp.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map(
+            (r) => `
+          <tr>
+            <td>${new Date(r.issuedAt).toLocaleDateString('vi-VN')}</td>
+            <td><strong>${r.customerName}</strong><br/><span style="font-size:12px; color:#64748b;">${r.phone || '-'}</span></td>
+            <td><span class="badge ${r.plan === 'LIFE' ? 'badge-green' : 'badge-blue'}">${planName(r.plan)}</span><br/><span style="font-size:12px; color:#64748b;">HSD: ${formatDate(r.expiresAt)}</span></td>
+            <td><code>${r.deviceId === 'ANY' ? 'Mọi máy' : r.deviceId}</code></td>
+            <td><strong>${formatVND(r.price)}</strong></td>
+            <td>
+              <div style="display:flex; gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="window.NQAdmin.copyKey('${r.id}')">Copy mã</button>
+                <button class="btn btn-danger btn-sm" onclick="window.NQAdmin.removeRow('${r.id}')">Xóa</button>
+              </div>
+            </td>
+          </tr>
+        `
+          )
+          .join('');
+      }
+
+      async function generateMasterKey() {
+        if (
+          masterKeyPair &&
+          !confirm(
+            'CẢNH BÁO: Bạn đã có Khóa Chủ rồi! Nếu tạo khóa mới, các mã cũ đã cấp trước đây sẽ không khớp nếu bạn thay Khóa Công Khai mới lên GitHub. Bạn vẫn muốn tạo mới?'
+          )
+        ) {
+          return;
+        }
+        const keyPair = await crypto.subtle.generateKey(
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          true,
+          ['sign', 'verify']
+        );
+        const publicJwk = await crypto.subtle.exportKey('jwk', keyPair.publicKey);
+        const privateJwk = await crypto.subtle.exportKey('jwk', keyPair.privateKey);
+        masterKeyPair = { publicJwk, privateJwk, createdAt: new Date().toISOString() };
+        localStorage.setItem(KEY_STORAGE, JSON.stringify(masterKeyPair));
+        updateMasterKeyUI();
+        showToast('Đã tạo Khóa Chủ thành công! Hãy bấm tải tệp sao lưu ngay.');
+      }
+
+      async function signLicensePayload(payloadObj) {
+        if (!masterKeyPair || !masterKeyPair.privateJwk) {
+          throw new Error('Bạn cần bấm "Tạo Khóa Chủ Mới" ở Mục 1 trước khi cấp mã.');
+        }
+        const privateKey = await crypto.subtle.importKey(
+          'jwk',
+          masterKeyPair.privateJwk,
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          false,
+          ['sign']
+        );
+        const payloadBytes = new TextEncoder().encode(JSON.stringify(payloadObj));
+        const payloadB64 = bytesToBase64Url(payloadBytes);
+        const signInput = new TextEncoder().encode(payloadB64);
+
+        const sigBuffer = await crypto.subtle.sign(
+          { name: 'ECDSA', hash: 'SHA-256' },
+          privateKey,
+          signInput
+        );
+        const sigB64 = bytesToBase64Url(new Uint8Array(sigBuffer));
+        return `NQPRO-${payloadB64}.${sigB64}`;
+      }
+
+      function buildZaloMessage(rec) {
+        return [
+          `🎉 Cảm ơn ${rec.customerName} đã tin dùng phần mềm NQ Quản Lí Kho!`,
+          `• Gói bản quyền: ${planName(rec.plan)}`,
+          `• Hạn sử dụng: ${formatDate(rec.expiresAt)}`,
+          `• Thiết bị áp dụng: ${rec.deviceId === 'ANY' ? 'Kích hoạt linh hoạt' : rec.deviceId}`,
+          ``,
+          `🔑 MÃ KÍCH HOẠT CỦA BẠN (Copy toàn bộ đoạn bên dưới):`,
+          rec.licenseKey,
+          ``,
+          `📌 Cách nhập: Mở NQ Quản Lí Kho → bấm nút "Dùng thử / Bản quyền" ở góc trên → dán mã vào ô và bấm Kích hoạt.`
+        ].join('\n');
+      }
+
+      window.NQAdmin = {
+        async copyKey(id) {
+          const rec = ledger.find((r) => r.id === id);
+          if (!rec) return;
+          await navigator.clipboard.writeText(rec.licenseKey);
+          showToast('Đã copy mã bản quyền của ' + rec.customerName);
+        },
+        removeRow(id) {
+          if (!confirm('Xóa dòng lịch sử này khỏi sổ quản lý?')) return;
+          ledger = ledger.filter((r) => r.id !== id);
+          saveLedger();
+          renderLedger();
+        }
+      };
+
+      document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        updateMasterKeyUI();
+        renderLedger();
+
+        document.getElementById('btnGenerateMasterKey').addEventListener('click', generateMasterKey);
+
+        document.getElementById('btnCopyPublicKey').addEventListener('click', async () => {
+          await navigator.clipboard.writeText(document.getElementById('publicKeyCodeBox').value);
+          showToast('Đã copy dòng Khóa Công Khai! Hãy dán vào dòng 3 tệp license.js.');
+        });
+
+        document.getElementById('btnExportMasterKey').addEventListener('click', () => {
+          if (!masterKeyPair) return;
+          const blob = new Blob([JSON.stringify(masterKeyPair, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'NQ-KHOA-CHU-BI-MAT-GIU-KIN.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('Đã tải tệp Khóa Chủ! Hãy cất kỹ, tuyệt đối không chia sẻ cho ai.');
+        });
+
+        document.getElementById('btnImportMasterKeyTrigger').addEventListener('click', () => {
+          document.getElementById('importMasterKeyFile').click();
+        });
+
+        document.getElementById('importMasterKeyFile').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!parsed.publicJwk || !parsed.privateJwk) throw new Error('Tệp không đúng định dạng Khóa Chủ.');
+            masterKeyPair = parsed;
+            localStorage.setItem(KEY_STORAGE, JSON.stringify(masterKeyPair));
+            updateMasterKeyUI();
+            showToast('Đã nạp lại Khóa Chủ thành công!');
+          } catch (err) {
+            alert('Lỗi nạp Khóa Chủ: ' + err.message);
+          }
+          e.target.value = '';
+        });
+
+        // Auto suggest price by plan
+        document.getElementById('licPlan').addEventListener('change', (e) => {
+          const defaultPrices = { '1M': 99000, '6M': 290000, '1Y': 490000, LIFE: 1490000 };
+          document.getElementById('licPrice').value = defaultPrices[e.target.value] || 490000;
+        });
+
+        document.getElementById('allowAnyDevice').addEventListener('change', (e) => {
+          const devInput = document.getElementById('custDeviceId');
+          devInput.disabled = e.target.checked;
+          if (e.target.checked) devInput.value = '';
+        });
+
+        document.getElementById('issueLicenseForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const customerName = document.getElementById('custName').value.trim();
+          const phone = document.getElementById('custPhone').value.trim();
+          const plan = document.getElementById('licPlan').value;
+          const price = Number(document.getElementById('licPrice').value) || 0;
+          const allowAny = document.getElementById('allowAnyDevice').checked;
+          const deviceId = allowAny ? 'ANY' : document.getElementById('custDeviceId').value.trim().toUpperCase();
+
+          if (!allowAny && !deviceId) {
+            alert('Vui lòng nhập Mã máy của khách hàng (hoặc tích chọn "Tạo mã mở").');
+            return;
+          }
+
+          const now = Date.now();
+          const daysMap = { '1M': 30, '6M': 180, '1Y': 365 };
+          const expiresAt = plan === 'LIFE' ? null : now + daysMap[plan] * 24 * 60 * 60 * 1000;
+          const recId = 'LIC-' + now.toString(36).toUpperCase();
+
+          try {
+            const payload = {
+              v: 1,
+              id: recId,
+              c: customerName,
+              p: plan,
+              d: deviceId,
+              iat: now,
+              exp: expiresAt
+            };
+            const licenseKey = await signLicensePayload(payload);
+
+            const record = {
+              id: recId,
+              customerName,
+              phone,
+              plan,
+              price,
+              deviceId,
+              issuedAt: now,
+              expiresAt,
+              licenseKey
+            };
+
+            ledger.unshift(record);
+            saveLedger();
+            renderLedger();
+
+            lastGeneratedRecord = record;
+            document.getElementById('generatedKeyOutput').value = licenseKey;
+            document.getElementById('generatedResultBox').style.display = 'block';
+            showToast('Đã tạo và lưu mã kích hoạt mới!');
+          } catch (err) {
+            alert(err.message);
+          }
+        });
+
+        document.getElementById('btnCopyKeyOnly').addEventListener('click', async () => {
+          if (!lastGeneratedRecord) return;
+          await navigator.clipboard.writeText(lastGeneratedRecord.licenseKey);
+          showToast('Đã copy Mã kích hoạt!');
+        });
+
+        document.getElementById('btnCopyZaloMessage').addEventListener('click', async () => {
+          if (!lastGeneratedRecord) return;
+          await navigator.clipboard.writeText(buildZaloMessage(lastGeneratedRecord));
+          showToast('Đã copy tin nhắn mẫu! Bạn chỉ cần dán vào Zalo gửi khách.');
+        });
+
+        document.getElementById('searchLedger').addEventListener('input', renderLedger);
+
+        document.getElementById('btnExportLedger').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(ledger, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'NQ-So-Khach-Ban-Quyen.json';
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        document.getElementById('btnImportLedgerTrigger').addEventListener('click', () => {
+          document.getElementById('importLedgerFile').click();
+        });
+
+        document.getElementById('importLedgerFile').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          try {
+            const parsed = JSON.parse(await file.text());
+            if (!Array.isArray(parsed)) throw new Error('Tệp sổ khách không hợp lệ.');
+            ledger = parsed;
+            saveLedger();
+            renderLedger();
+            showToast('Đã khôi phục sổ khách hàng thành công!');
+          } catch (err) {
+            alert('Lỗi khôi phục: ' + err.message);
+          }
+          e.target.value = '';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
