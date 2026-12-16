@@ -44,6 +44,8 @@
 
   let state = {
     shopName: 'NQ Quản Lí Kho',
+    shopPhone: '',
+    shopAddress: '',
     industry: null,
     products: [],
     transactions: [],
@@ -84,15 +86,27 @@
     return INDUSTRIES[state.industry] || INDUSTRIES.general;
   }
 
+  function getShopInfo() {
+    return {
+      shopName: state.shopName,
+      shopPhone: state.shopPhone,
+      shopAddress: state.shopAddress
+    };
+  }
+
   async function loadAllData() {
-    const [shopName, industry, products, transactions] = await Promise.all([
+    const [shopName, shopPhone, shopAddress, industry, products, transactions] = await Promise.all([
       window.NQDB.getSetting('shopName'),
+      window.NQDB.getSetting('shopPhone'),
+      window.NQDB.getSetting('shopAddress'),
       window.NQDB.getSetting('industry'),
       window.NQDB.getAll('products'),
       window.NQDB.getAll('transactions')
     ]);
 
     state.shopName = shopName || 'NQ Quản Lí Kho';
+    state.shopPhone = shopPhone || '';
+    state.shopAddress = shopAddress || '';
     state.industry = industry;
     state.products = products.sort((a, b) => b.id - a.id);
     state.transactions = transactions.sort((a, b) => b.timestamp - a.timestamp);
@@ -180,7 +194,6 @@
     document.getElementById('kpiProductCount').textContent = `${state.products.length} mã hàng đang quản lý`;
     document.getElementById('kpiAlertCount').textContent = String(outOfStock.length + lowStock.length);
 
-    // Smart Offline Insights
     const insights = [];
     if (state.products.length === 0) {
       insights.push({
@@ -203,7 +216,6 @@
         });
       }
 
-      // Slow-moving stock check (last 7 days)
       const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
       const soldIds = new Set(
         state.transactions
@@ -241,10 +253,9 @@
       .map((i) => `<li class="insight-item ${i.cls}">${escapeHtml(i.text)}</li>`)
       .join('');
 
-    // Recent transactions today
     const recentBody = document.getElementById('recentTxBody');
     if (todayStats.dayTx.length === 0) {
-      recentBody.innerHTML = '<tr><td colspan="5" class="empty-state">Chưa có giao dịch nào trong hôm nay.</td></tr>';
+      recentBody.innerHTML = '<tr><td colspan="6" class="empty-state">Chưa có giao dịch nào trong hôm nay.</td></tr>';
     } else {
       recentBody.innerHTML = todayStats.dayTx.slice(0, 8).map((t) => {
         const timeStr = new Date(t.timestamp).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
@@ -254,6 +265,9 @@
             ? '<span class="badge badge-blue">Nhập kho</span>'
             : '<span class="badge badge-orange">Chi phí</span>';
         const label = t.type === 'expense' ? (t.note || 'Chi phí vận hành') : t.productName;
+        const printBtn = t.type === 'expense'
+          ? '-'
+          : `<button class="btn btn-outline btn-sm" onclick="window.NQApp.printTransaction(${t.id})">🖨️ In</button>`;
         return `
           <tr>
             <td>${timeStr}</td>
@@ -261,6 +275,7 @@
             <td><strong>${escapeHtml(label)}</strong></td>
             <td>${t.type === 'expense' ? '-' : t.qty}</td>
             <td><strong>${formatVND(t.totalAmount)}</strong></td>
+            <td>${printBtn}</td>
           </tr>
         `;
       }).join('');
@@ -321,7 +336,7 @@
       select.innerHTML = '<option value="">-- Chưa có sản phẩm nào trong kho --</option>';
     } else {
       select.innerHTML = state.products
-        .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (Tồn: ${p.stock} ${escapeHtml(p.unit)})</option>`)
+        .map((p) => `<option value="${p.id}">[${escapeHtml(p.sku)}] ${escapeHtml(p.name)} (Tồn: ${p.stock} ${escapeHtml(p.unit)})</option>`)
         .join('');
       if (currentVal && state.products.some((p) => String(p.id) === currentVal)) {
         select.value = currentVal;
@@ -366,22 +381,56 @@
     });
 
     const prodFields = document.getElementById('txProductFields');
+    const scanBar = document.getElementById('txBarcodeBar');
     const expFields = document.getElementById('txExpenseFields');
     const priceLabel = document.getElementById('txPriceLabel');
     const submitBtn = document.getElementById('btnSubmitTx');
+    const autoPrintWrap = document.getElementById('autoPrintWrap');
 
     if (mode === 'expense') {
       prodFields.style.display = 'none';
+      if (scanBar) scanBar.style.display = 'none';
+      if (autoPrintWrap) autoPrintWrap.style.display = 'none';
       expFields.style.display = 'grid';
       submitBtn.textContent = 'Lưu khoản chi phí';
     } else {
       prodFields.style.display = 'grid';
+      if (scanBar) scanBar.style.display = 'flex';
+      if (autoPrintWrap) autoPrintWrap.style.display = 'flex';
       expFields.style.display = 'none';
       priceLabel.textContent = mode === 'out' ? 'Đơn giá bán (VNĐ)' : 'Đơn giá nhập (VNĐ)';
       submitBtn.textContent = mode === 'out' ? 'Lưu phiếu xuất bán' : 'Lưu phiếu nhập kho';
       syncTxPriceFromProduct();
     }
     updateTxPreview();
+  }
+
+  function applyScannedBarcodeToTx(rawCode) {
+    const code = String(rawCode || '').trim();
+    if (!code) return;
+    const found = state.products.find(
+      (p) => (p.sku || '').trim().toLowerCase() === code.toLowerCase()
+    );
+
+    if (found) {
+      if (state.txMode === 'expense') setTxMode('out');
+      const select = document.getElementById('txProductSelect');
+      const isSame = Number(select.value) === found.id;
+      select.value = String(found.id);
+      if (isSame) {
+        const qtyInput = document.getElementById('txQty');
+        qtyInput.value = String((Number(qtyInput.value) || 0) + 1);
+      } else {
+        document.getElementById('txQty').value = '1';
+      }
+      syncTxPriceFromProduct();
+      showToast(`Đã nhận mã "${found.sku}" → ${found.name}`);
+    } else {
+      if (confirm(`Không tìm thấy sản phẩm có mã "${code}" trong kho. Bạn có muốn thêm sản phẩm mới với mã này ngay không?`)) {
+        switchView('inventory');
+        openProductModal(null, code);
+      }
+    }
   }
 
   function renderTransactionHistory() {
@@ -405,6 +454,10 @@
         ? 'Chi phí vận hành'
         : `${escapeHtml(t.productName)} (${formatVND(t.unitPrice)})`;
 
+      const printBtn = t.type === 'expense'
+        ? ''
+        : `<button class="btn btn-outline btn-sm" onclick="window.NQApp.printTransaction(${t.id})">🖨️ In</button>`;
+
       return `
         <tr>
           <td style="white-space:nowrap;">${dt}</td>
@@ -414,7 +467,10 @@
           <td><strong>${formatVND(t.totalAmount)}</strong></td>
           <td>${escapeHtml(t.note || '-')}</td>
           <td>
-            <button class="btn btn-danger btn-sm" onclick="window.NQApp.deleteTransaction(${t.id})">Xóa</button>
+            <div style="display:flex; gap:6px;">
+              ${printBtn}
+              <button class="btn btn-danger btn-sm" onclick="window.NQApp.deleteTransaction(${t.id})">Xóa</button>
+            </div>
           </td>
         </tr>
       `;
@@ -455,9 +511,10 @@
     renderReport();
   }
 
-  // Modal Setup Industry
   function openSetupModal() {
     document.getElementById('setupShopName').value = state.shopName || 'NQ Quản Lí Kho';
+    document.getElementById('setupShopPhone').value = state.shopPhone || '';
+    document.getElementById('setupShopAddress').value = state.shopAddress || '';
     state.selectedIndustryDraft = state.industry || 'grocery';
     renderIndustryOptions();
     document.getElementById('setupModal').classList.add('open');
@@ -480,8 +537,7 @@
     });
   }
 
-  // Product Modal
-  function openProductModal(product = null) {
+  function openProductModal(product = null, prefillSku = '') {
     const cfg = getIndustryConfig();
     const extraGroup = document.getElementById('prodExtraGroup');
     extraGroup.style.display = cfg.showExtra ? 'flex' : 'none';
@@ -503,7 +559,8 @@
       document.getElementById('productModalTitle').textContent = 'Thêm sản phẩm mới';
       document.getElementById('productForm').reset();
       document.getElementById('prodId').value = '';
-      document.getElementById('prodSku').value = 'SP' + String(state.products.length + 1).padStart(3, '0');
+      document.getElementById('prodSku').value =
+        prefillSku || 'SP' + String(state.products.length + 1).padStart(3, '0');
       document.getElementById('prodUnit').value = 'Cái';
       document.getElementById('prodMinStock').value = '5';
     }
@@ -520,7 +577,7 @@
     }
     const now = Date.now();
     const samples = [
-      { sku: 'NQ001', name: 'Sản phẩm mẫu A (Bán chạy)', unit: 'Cái', extraField: 'Lô mới nhất', costPrice: 120000, sellPrice: 195000, stock: 25, minStock: 5, createdAt: now },
+      { sku: '8934563138165', name: 'Sản phẩm mẫu A (Bán chạy)', unit: 'Cái', extraField: 'Lô mới nhất', costPrice: 120000, sellPrice: 195000, stock: 25, minStock: 5, createdAt: now },
       { sku: 'NQ002', name: 'Sản phẩm mẫu B (Sắp hết)', unit: 'Hộp', extraField: 'Chuẩn thương mại', costPrice: 80000, sellPrice: 135000, stock: 3, minStock: 5, createdAt: now },
       { sku: 'NQ003', name: 'Sản phẩm mẫu C (Cao cấp)', unit: 'Chiếc', extraField: 'Bảo hành 12 tháng', costPrice: 350000, sellPrice: 520000, stock: 12, minStock: 4, createdAt: now }
     ];
@@ -532,13 +589,18 @@
     showToast('Đã nạp 3 sản phẩm mẫu vào kho!');
   }
 
-  // Expose actions for inline buttons
   window.NQApp = {
     switchView,
     closeProductModal,
     editProduct(id) {
       const prod = state.products.find((p) => p.id === id);
       if (prod) openProductModal(prod);
+    },
+    printTransaction(id) {
+      const tx = state.transactions.find((t) => t.id === id);
+      if (tx && window.NQTools) {
+        window.NQTools.openPrintModal(tx, getShopInfo());
+      }
     },
     async deleteProduct(id) {
       if (!confirm('Bạn có chắc muốn xóa sản phẩm này khỏi kho?')) return;
@@ -570,14 +632,15 @@
 
   async function initApp() {
     await window.NQDB.init();
+    if (window.NQLicense) {
+      await window.NQLicense.init();
+    }
     await loadAllData();
 
-    // Register Service Worker for Offline support
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // PWA Install prompt
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       state.deferredInstallPrompt = e;
@@ -596,7 +659,6 @@
     window.addEventListener('offline', updateNetworkBadge);
     updateNetworkBadge();
 
-    // Navigation
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => switchView(btn.dataset.view));
     });
@@ -606,20 +668,55 @@
       setTxMode('out');
     });
 
-    // Setup Modal save
+    // Nút Quét mã vạch bằng camera
+    const btnScanProd = document.getElementById('btnScanProdSku');
+    if (btnScanProd) {
+      btnScanProd.addEventListener('click', () => {
+        window.NQTools.openScanner((code) => {
+          document.getElementById('prodSku').value = code;
+          showToast('Đã điền mã vạch: ' + code);
+        });
+      });
+    }
+
+    const btnScanTx = document.getElementById('btnScanTxBarcode');
+    if (btnScanTx) {
+      btnScanTx.addEventListener('click', () => {
+        window.NQTools.openScanner((code) => applyScannedBarcodeToTx(code));
+      });
+    }
+
+    // Hỗ trợ máy quét mã vạch cầm tay USB/Bluetooth
+    const usbInput = document.getElementById('txUsbBarcodeInput');
+    if (usbInput) {
+      usbInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const code = usbInput.value.trim();
+          usbInput.value = '';
+          if (code) applyScannedBarcodeToTx(code);
+        }
+      });
+    }
+
     document.getElementById('btnSaveSetup').addEventListener('click', async () => {
       const shopName = document.getElementById('setupShopName').value.trim() || 'NQ Quản Lí Kho';
-      await window.NQDB.setSetting('shopName', shopName);
-      await window.NQDB.setSetting('industry', state.selectedIndustryDraft);
+      const shopPhone = document.getElementById('setupShopPhone').value.trim();
+      const shopAddress = document.getElementById('setupShopAddress').value.trim();
+      await Promise.all([
+        window.NQDB.setSetting('shopName', shopName),
+        window.NQDB.setSetting('shopPhone', shopPhone),
+        window.NQDB.setSetting('shopAddress', shopAddress),
+        window.NQDB.setSetting('industry', state.selectedIndustryDraft)
+      ]);
       document.getElementById('setupModal').classList.remove('open');
       await loadAllData();
       renderAll();
-      showToast('Đã cấu hình xong cho cửa hàng của bạn!');
+      showToast('Đã lưu thông tin cửa hàng của bạn!');
     });
 
     document.getElementById('btnOpenIndustrySetup').addEventListener('click', openSetupModal);
 
-    // Inventory actions
     document.getElementById('btnAddProduct').addEventListener('click', () => openProductModal(null));
     document.getElementById('btnLoadSample').addEventListener('click', loadSampleData);
     document.getElementById('searchProductInput').addEventListener('input', renderInventory);
@@ -653,7 +750,6 @@
       renderAll();
     });
 
-    // Transaction form
     document.querySelectorAll('.mode-tab').forEach((btn) => {
       btn.addEventListener('click', () => setTxMode(btn.dataset.txmode));
     });
@@ -708,7 +804,6 @@
         return;
       }
 
-      // Update inventory stock
       if (state.txMode === 'out') {
         prod.stock = Number(prod.stock) - qty;
       } else {
@@ -718,7 +813,7 @@
       prod.updatedAt = now;
       await window.NQDB.put('products', prod);
 
-      await window.NQDB.add('transactions', {
+      const newTx = {
         type: state.txMode,
         productId: prod.id,
         productName: prod.name,
@@ -729,16 +824,22 @@
         note,
         dateStr: todayStr,
         timestamp: now
-      });
+      };
+      const newId = await window.NQDB.add('transactions', newTx);
+      newTx.id = newId;
 
       document.getElementById('txQty').value = '1';
       document.getElementById('txNote').value = '';
       await loadAllData();
       renderAll();
       showToast(state.txMode === 'out' ? 'Đã lưu phiếu xuất bán & trừ kho!' : 'Đã nhập kho thành công!');
+
+      const autoPrint = document.getElementById('chkAutoPrintReceipt');
+      if (autoPrint && autoPrint.checked && window.NQTools) {
+        window.NQTools.openPrintModal(newTx, getShopInfo());
+      }
     });
 
-    // Report date & Backup/Restore
     document.getElementById('reportDateInput').value = getLocalDateStr();
     document.getElementById('reportDateInput').addEventListener('change', renderReport);
 
@@ -775,8 +876,8 @@
 
     renderAll();
 
-    // First-time onboarding
-    if (!state.industry) {
+    const licStatus = window.NQLicense ? window.NQLicense.getStatus() : null;
+    if (!state.industry && !(licStatus && licStatus.locked)) {
       openSetupModal();
     }
   }
