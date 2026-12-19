@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nq-quan-li-kho-v3';
+const CACHE_NAME = 'nq-quan-li-kho-v4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -8,7 +8,8 @@ const ASSETS_TO_CACHE = [
   './license.js',
   './scanner-print.js',
   './app.js',
-  './install.js'
+  './install.js',
+  './ai-assistant.js'
 ];
 
 self.addEventListener('install', (event) => {
