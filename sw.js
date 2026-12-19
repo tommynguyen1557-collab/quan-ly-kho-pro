@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nq-quan-li-kho-v4';
+const CACHE_NAME = 'nq-quan-li-kho-v5';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS_TO_CACHE = [
   './license.js',
   './scanner-print.js',
   './app.js',
+  './pos.js',
   './install.js',
   './ai-assistant.js'
 ];
