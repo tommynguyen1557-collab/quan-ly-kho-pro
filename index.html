@@ -41,10 +41,7 @@
       min-height: 100vh;
     }
 
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-    }
+    .app-shell { display: flex; min-height: 100vh; }
 
     /* Sidebar */
     .sidebar {
@@ -66,23 +63,9 @@
       margin-bottom: 16px;
     }
 
-    .brand img {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: #93c5fd;
-    }
+    .brand img { width: 40px; height: 40px; border-radius: 10px; }
+    .brand-title { font-size: 16px; font-weight: 800; color: #ffffff; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: #93c5fd; }
 
     .nav-btn {
       display: flex;
@@ -113,13 +96,8 @@
       color: #94a3b8;
     }
 
-    /* Main Content */
-    .main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
+    /* Main */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
     .topbar {
       background: var(--card);
@@ -135,17 +113,8 @@
       z-index: 20;
     }
 
-    .topbar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .shop-title {
-      font-size: 18px;
-      font-weight: 700;
-    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .shop-title { font-size: 18px; font-weight: 700; }
 
     .badge {
       display: inline-flex;
@@ -156,23 +125,16 @@
       font-size: 12px;
       font-weight: 600;
     }
-
     .badge-blue { background: var(--primary-light); color: var(--primary); }
     .badge-green { background: var(--success-bg); color: var(--success); }
     .badge-orange { background: var(--warning-bg); color: var(--warning); }
     .badge-red { background: var(--danger-bg); color: var(--danger); }
+    .badge-clickable { cursor: pointer; border: 1px solid rgba(0,0,0,0.08); }
 
-    .content {
-      padding: 24px;
-      max-width: 1280px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
+    .content { padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; }
     .view-section { display: none; }
     .view-section.active { display: block; }
 
-    /* Cards & Grid */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -180,22 +142,14 @@
       margin-bottom: 20px;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-
-    .kpi-card {
+    .card, .kpi-card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 18px;
       box-shadow: var(--shadow);
     }
+    .card { margin-bottom: 20px; }
 
     .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
     .kpi-value { font-size: 24px; font-weight: 800; margin-top: 6px; }
@@ -214,10 +168,8 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-
     .card-title { font-size: 16px; font-weight: 700; }
 
-    /* Buttons & Inputs */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -231,7 +183,6 @@
       cursor: pointer;
       transition: all 0.15s;
     }
-
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-success { background: var(--success); color: #fff; }
@@ -258,21 +209,33 @@
       font-family: inherit;
       background: #fff;
     }
-
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
 
-    /* Tables */
+    .input-with-btn { display: flex; gap: 8px; align-items: stretch; }
+    .input-with-btn input { flex: 1; }
+
+    .barcode-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: #eff6ff;
+      border: 1px dashed #60a5fa;
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 14px; }
     th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); }
     th { font-size: 12px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
     tr:hover td { background: #f8fafc; }
 
-    /* Smart Insight Box */
     .insight-box {
       background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
       border: 1px solid #bfdbfe;
@@ -280,7 +243,6 @@
       padding: 18px;
       margin-bottom: 20px;
     }
-
     .insight-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .insight-item {
       background: #fff;
@@ -294,7 +256,7 @@
     .insight-item.danger { border-left-color: var(--danger); }
     .insight-item.good { border-left-color: var(--success); }
 
-    /* Download Center Styles */
+    /* Download Center */
     .download-hero {
       background: linear-gradient(135deg, #1d4ed8 0%, #0f172a 100%);
       color: #ffffff;
@@ -310,228 +272,126 @@
     .download-hero h2 { font-size: 22px; margin: 10px 0 8px; line-height: 1.3; }
     .download-hero p { font-size: 14px; color: #dbeafe; max-width: 640px; }
     .download-hero .btn-hero {
-      background: #ffffff;
-      color: #1d4ed8;
-      font-weight: 800;
-      padding: 12px 20px;
-      border-radius: 10px;
-      border: none;
-      cursor: pointer;
-      font-size: 15px;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      background: #ffffff; color: #1d4ed8; font-weight: 800;
+      padding: 12px 20px; border-radius: 10px; border: none;
+      cursor: pointer; font-size: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
     }
-    .download-hero .btn-hero:hover { background: #eff6ff; }
-
     .inapp-warning {
-      display: none;
-      background: #fef3c7;
-      border: 2px solid #f59e0b;
-      color: #78350f;
-      border-radius: 12px;
-      padding: 14px 16px;
-      margin-bottom: 20px;
-      font-size: 14px;
+      display: none; background: #fef3c7; border: 2px solid #f59e0b;
+      color: #78350f; border-radius: 12px; padding: 14px 16px;
+      margin-bottom: 20px; font-size: 14px;
     }
-
     .device-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
-      gap: 16px;
-      margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 16px; margin-bottom: 20px;
     }
-
     .device-card {
-      background: var(--card);
-      border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--shadow);
-      transition: all 0.2s;
+      background: var(--card); border: 2px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column;
+      gap: 10px; box-shadow: var(--shadow); transition: all 0.2s;
     }
-    .device-card.current-device {
-      border-color: var(--primary);
-      background: #f8fbff;
-    }
-    .device-card.pulse-highlight {
-      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.3);
-      border-color: var(--primary);
-    }
-    .device-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    .device-name {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 16px;
-      font-weight: 800;
-    }
+    .device-card.current-device { border-color: var(--primary); background: #f8fbff; }
+    .device-card.pulse-highlight { box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.3); border-color: var(--primary); }
+    .device-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .device-name { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; }
     .device-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: var(--primary-light);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
+      width: 40px; height: 40px; border-radius: 10px; background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
     }
-    .step-list {
-      padding-left: 18px;
-      font-size: 13px;
-      color: #334155;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin: 4px 0 8px;
-    }
+    .step-list { padding-left: 18px; font-size: 13px; color: #334155; display: flex; flex-direction: column; gap: 6px; margin: 4px 0 8px; }
     .device-card .btn { margin-top: auto; width: 100%; }
 
-    .qr-share-box {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 22px;
-    }
+    .qr-share-box { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; }
     .qr-frame {
-      width: 170px;
-      height: 170px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px;
-      flex-shrink: 0;
+      width: 170px; height: 170px; border: 1px solid var(--border); border-radius: 12px;
+      background: #fff; display: flex; align-items: center; justify-content: center; padding: 8px; flex-shrink: 0;
     }
     .qr-frame img { width: 100%; height: 100%; object-fit: contain; }
-    .qr-fallback {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-      padding: 10px;
-    }
+    .qr-fallback { display: none; align-items: center; justify-content: center; text-align: center; font-size: 12px; color: var(--muted); padding: 10px; }
 
     /* Transaction Mode Tabs */
-    .mode-tabs {
-      display: flex;
-      gap: 10px;
-      margin-bottom: 18px;
-      flex-wrap: wrap;
-    }
+    .mode-tabs { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
     .mode-tab {
-      flex: 1;
-      min-width: 140px;
-      padding: 12px;
-      border-radius: 10px;
-      border: 2px solid var(--border);
-      background: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
+      flex: 1; min-width: 140px; padding: 12px; border-radius: 10px;
+      border: 2px solid var(--border); background: #fff; font-weight: 700; cursor: pointer; text-align: center;
     }
     .mode-tab.active-out { border-color: var(--success); background: var(--success-bg); color: var(--success); }
     .mode-tab.active-in { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
     .mode-tab.active-expense { border-color: var(--warning); background: var(--warning-bg); color: var(--warning); }
 
-    /* Modal */
+    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: #fff;
-      border-radius: 14px;
-      max-width: 560px;
-      width: 100%;
-      max-height: 90vh;
-      overflow-y: auto;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+      background: #fff; border-radius: 14px; max-width: 560px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 22px; box-shadow: 0 20px 50px rgba(0,0,0,0.28);
     }
 
-    .industry-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-      margin: 14px 0;
+    .scanner-video-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      margin: 12px 0;
     }
-    .industry-option {
-      border: 2px solid var(--border);
+    .scanner-video-wrap video { width: 100%; max-height: 320px; object-fit: cover; display: block; }
+    .scanner-laser {
+      position: absolute;
+      left: 12%; right: 12%; top: 50%;
+      height: 2px;
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444;
+    }
+
+    .print-preview-stage {
+      background: #e2e8f0;
+      padding: 16px;
       border-radius: 10px;
-      padding: 12px 14px;
-      cursor: pointer;
-      transition: all 0.15s;
+      margin: 14px 0;
+      overflow-x: auto;
     }
+
+    .industry-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 14px 0; }
+    .industry-option { border: 2px solid var(--border); border-radius: 10px; padding: 12px 14px; cursor: pointer; transition: all 0.15s; }
     .industry-option:hover { border-color: #93c5fd; }
     .industry-option.selected { border-color: var(--primary); background: var(--primary-light); }
     .industry-option strong { display: block; font-size: 14px; }
     .industry-option span { font-size: 12px; color: var(--muted); }
 
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 18px;
+    .device-id-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-      display: none;
-      z-index: 100;
+      padding: 10px 14px;
+      margin: 12px 0;
+    }
+    .device-id-pill code { font-size: 17px; font-weight: 800; color: var(--primary); letter-spacing: 1px; }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: none; z-index: 120;
     }
     .toast.show { display: block; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--muted); }
 
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-    }
-
-    /* Mobile Responsive */
     @media (max-width: 820px) {
       .app-shell { flex-direction: column; padding-bottom: 68px; }
       .sidebar {
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        width: 100%;
-        height: 64px;
-        flex-direction: row;
-        padding: 6px 4px;
-        z-index: 40;
+        position: fixed; bottom: 0; left: 0; right: 0; width: 100%; height: 64px;
+        flex-direction: row; padding: 6px 4px; z-index: 40;
       }
       .brand, .sidebar-footer { display: none; }
       .nav-btn {
-        flex: 1;
-        flex-direction: column;
-        gap: 2px;
-        padding: 6px 2px;
-        font-size: 10.5px;
-        justify-content: center;
-        text-align: center;
-        margin-bottom: 0;
+        flex: 1; flex-direction: column; gap: 2px; padding: 6px 2px;
+        font-size: 10.5px; justify-content: center; text-align: center; margin-bottom: 0;
       }
       .content { padding: 14px; }
       .topbar { padding: 12px 14px; }
@@ -566,10 +426,11 @@
           <span class="shop-title" id="headerShopName">NQ Quản Lí Kho</span>
           <span class="badge badge-blue" id="headerIndustryBadge">Chưa chọn ngành</span>
           <span class="badge badge-green" id="networkStatusBadge">● Trực tuyến</span>
+          <span class="badge badge-orange badge-clickable" id="licenseTopBadge" title="Bấm để xem hoặc nhập mã bản quyền">⏳ Dùng thử</span>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" id="btnInstallApp" style="display:none;">📲 Cài nhanh</button>
-          <button class="btn btn-outline btn-sm" onclick="window.NQApp.switchView('download')">⬇️ Tải mọi thiết bị</button>
+          <button class="btn btn-outline btn-sm" onclick="window.NQApp.switchView('download')">⬇️ Tải App</button>
           <button class="btn btn-primary btn-sm" id="btnQuickSale">+ Bán hàng nhanh</button>
         </div>
       </header>
@@ -622,6 +483,7 @@
                     <th>Nội dung / Sản phẩm</th>
                     <th>Số lượng</th>
                     <th>Tổng tiền</th>
+                    <th>In bill</th>
                   </tr>
                 </thead>
                 <tbody id="recentTxBody"></tbody>
@@ -642,7 +504,7 @@
             </div>
 
             <div class="form-group" style="max-width:360px; margin-bottom:16px;">
-              <input type="text" id="searchProductInput" placeholder="Tìm theo tên hàng, mã SKU hoặc đặc tính..." />
+              <input type="text" id="searchProductInput" placeholder="Tìm theo tên hàng, mã vạch SKU hoặc đặc tính..." />
             </div>
 
             <div class="table-wrap">
@@ -675,6 +537,11 @@
               <button type="button" class="mode-tab active-out" data-txmode="out">💸 Xuất bán hàng</button>
               <button type="button" class="mode-tab" data-txmode="in">📥 Nhập hàng vào kho</button>
               <button type="button" class="mode-tab" data-txmode="expense">🧾 Chi phí phát sinh khác</button>
+            </div>
+
+            <div class="barcode-bar" id="txBarcodeBar">
+              <input type="text" id="txUsbBarcodeInput" placeholder="🔫 Quét mã vạch (máy quét USB) hoặc nhập mã SKU rồi nhấn Enter..." style="flex:1; min-width:220px;" />
+              <button type="button" class="btn btn-primary" id="btnScanTxBarcode">📷 Quét bằng Camera</button>
             </div>
 
             <form id="txForm">
@@ -711,7 +578,13 @@
                 </div>
               </div>
 
-              <button type="submit" class="btn btn-primary" id="btnSubmitTx">Lưu phiếu xuất bán</button>
+              <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:6px;">
+                <label id="autoPrintWrap" style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:600; cursor:pointer;">
+                  <input type="checkbox" id="chkAutoPrintReceipt" style="width:auto;" />
+                  <span>🖨️ Tự động mở in hóa đơn sau khi lưu phiếu</span>
+                </label>
+                <button type="submit" class="btn btn-primary" id="btnSubmitTx">Lưu phiếu xuất bán</button>
+              </div>
             </form>
           </div>
 
@@ -729,7 +602,7 @@
                     <th>SL</th>
                     <th>Tổng tiền</th>
                     <th>Ghi chú</th>
-                    <th>Xóa</th>
+                    <th>Thao tác</th>
                   </tr>
                 </thead>
                 <tbody id="txHistoryBody"></tbody>
@@ -779,10 +652,18 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">⚙️ Cấu hình ngành hàng & Sao lưu dữ liệu Offline</div>
+              <div class="card-title">🔑 Thông tin Bản quyền phần mềm</div>
+              <button class="btn btn-primary btn-sm" id="btnOpenLicenseModal">🔑 Nhập / Quản lý mã bản quyền</button>
+            </div>
+            <p id="reportLicenseStatus" style="font-size:14px; color:#334155;">Đang kiểm tra trạng thái bản quyền...</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">⚙️ Thông tin cửa hàng (in lên hóa đơn) & Sao lưu dữ liệu</div>
             </div>
             <div style="display:flex; gap:10px; flex-wrap:wrap;">
-              <button class="btn btn-outline" id="btnOpenIndustrySetup">🏪 Đổi tên cửa hàng / Ngành hàng</button>
+              <button class="btn btn-outline" id="btnOpenIndustrySetup">🏪 Sửa thông tin cửa hàng / Ngành hàng</button>
               <button class="btn btn-primary" id="btnExportBackup">💾 Xuất tệp sao lưu (.json)</button>
               <button class="btn btn-outline" id="btnImportBackupTrigger">📂 Khôi phục từ tệp sao lưu</button>
               <input type="file" id="importBackupFile" accept=".json" style="display:none;" />
@@ -793,11 +674,11 @@
           </div>
         </section>
 
-        <!-- VIEW 5: DOWNLOAD CENTER (ALL DEVICES) -->
+        <!-- VIEW 5: DOWNLOAD CENTER -->
         <section id="view-download" class="view-section">
           <div class="inapp-warning" id="inAppBrowserWarning">
             <strong>⚠️ Bạn đang mở link bên trong Zalo / Facebook / Messenger!</strong><br />
-            Trình duyệt tích hợp bên trong các ứng dụng này chưa hỗ trợ tải app về màn hình chính. Hãy bấm <strong>dấu ba chấm (...)</strong> ở góc màn hình → chọn <strong>Mở bằng trình duyệt (Chrome hoặc Safari)</strong> để cài đặt ngay.
+            Hãy bấm <strong>dấu ba chấm (...)</strong> ở góc màn hình → chọn <strong>Mở bằng trình duyệt (Chrome hoặc Safari)</strong> để cài đặt App.
           </div>
 
           <div class="download-hero">
@@ -807,7 +688,7 @@
               </span>
               <h2 id="downloadHeroTitle">Tải NQ Quản Lí Kho cho mọi thiết bị</h2>
               <p id="downloadHeroDesc">
-                Cài trực tiếp ra màn hình chính máy tính và điện thoại. Chạy mượt 100% không cần mạng, tự động cập nhật tính năng mới, nhẹ máy không tốn dung lượng.
+                Cài trực tiếp ra màn hình chính máy tính và điện thoại. Chạy mượt 100% không cần mạng, tự động cập nhật tính năng mới.
               </p>
               <div style="margin-top:10px; font-size:13px; color:#93c5fd;">
                 Thiết bị hiện tại của bạn: <strong id="detectedDeviceText" style="color:#fff;">Đang nhận diện...</strong>
@@ -819,7 +700,6 @@
           </div>
 
           <div class="device-grid">
-            <!-- Windows -->
             <div class="device-card" data-os="windows">
               <div class="device-top">
                 <div class="device-name">
@@ -833,13 +713,12 @@
               </div>
               <ol class="step-list">
                 <li>Mở phần mềm bằng trình duyệt <strong>Chrome</strong> hoặc <strong>Microsoft Edge</strong>.</li>
-                <li>Bấm nút <strong>Cài đặt cho Windows</strong> bên dưới (hoặc bấm biểu tượng <strong>⬇️ Cài đặt</strong> ở góc phải thanh địa chỉ web).</li>
-                <li>Biểu tượng <strong>NQ Quản Lí Kho</strong> sẽ hiện ngay ngoài màn hình Desktop và Start Menu.</li>
+                <li>Bấm nút <strong>Cài đặt cho Windows</strong> bên dưới (hoặc bấm biểu tượng <strong>⬇️ Cài đặt</strong> ở góc phải thanh địa chỉ).</li>
+                <li>Biểu tượng <strong>NQ Quản Lí Kho</strong> sẽ hiện ngay ngoài màn hình Desktop.</li>
               </ol>
               <button class="btn btn-primary" data-install-os="windows">⬇️ Cài đặt cho Windows</button>
             </div>
 
-            <!-- Android -->
             <div class="device-card" data-os="android">
               <div class="device-top">
                 <div class="device-name">
@@ -853,13 +732,12 @@
               </div>
               <ol class="step-list">
                 <li>Mở đường link này bằng trình duyệt <strong>Google Chrome</strong>.</li>
-                <li>Bấm nút <strong>Cài đặt cho Android</strong> bên dưới (hoặc bấm dấu <strong>3 chấm ⋮</strong> góc trên phải → chọn <strong>Cài đặt ứng dụng</strong>).</li>
-                <li>Bấm <strong>Cài đặt</strong> để đưa app ra màn hình chính như tải từ CH Play.</li>
+                <li>Bấm nút <strong>Cài đặt cho Android</strong> bên dưới (hoặc bấm <strong>⋮</strong> → <strong>Cài đặt ứng dụng</strong>).</li>
+                <li>Bấm <strong>Cài đặt</strong> để đưa app ra màn hình chính như app gốc.</li>
               </ol>
               <button class="btn btn-primary" data-install-os="android">⬇️ Cài đặt cho Android</button>
             </div>
 
-            <!-- iPhone / iPad -->
             <div class="device-card" data-os="ios">
               <div class="device-top">
                 <div class="device-name">
@@ -872,14 +750,13 @@
                 <span class="badge badge-blue current-tag" style="display:none;">Máy này</span>
               </div>
               <ol class="step-list">
-                <li>Mở đường link này bằng trình duyệt <strong>Safari</strong> trên iPhone/iPad.</li>
-                <li>Bấm vào nút <strong>Chia sẻ (biểu tượng ô vuông có mũi tên lên ⬆️)</strong> ở cạnh dưới màn hình.</li>
-                <li>Kéo xuống chọn <strong>Thêm vào Màn hình chính (Add to Home Screen)</strong> → bấm <strong>Thêm</strong>.</li>
+                <li>Mở đường link này bằng trình duyệt <strong>Safari</strong>.</li>
+                <li>Bấm nút <strong>Chia sẻ (⬆️)</strong> ở cạnh dưới màn hình.</li>
+                <li>Chọn <strong>Thêm vào Màn hình chính</strong> → bấm <strong>Thêm</strong>.</li>
               </ol>
               <button class="btn btn-outline" data-install-os="ios">🍎 Hướng dẫn cài trên iPhone</button>
             </div>
 
-            <!-- MacBook / macOS -->
             <div class="device-card" data-os="macos">
               <div class="device-top">
                 <div class="device-name">
@@ -892,9 +769,9 @@
                 <span class="badge badge-blue current-tag" style="display:none;">Máy này</span>
               </div>
               <ol class="step-list">
-                <li>Nếu dùng <strong>Chrome / Edge</strong>: Bấm nút bên dưới hoặc bấm biểu tượng cài đặt ở thanh địa chỉ.</li>
-                <li>Nếu dùng <strong>Safari (macOS Sonoma trở lên)</strong>: Trên thanh menu chọn <strong>Tệp (File)</strong> → <strong>Thêm vào Dock</strong>.</li>
-                <li>Mở nhanh ngay từ thanh Dock giống ứng dụng gốc trên Mac.</li>
+                <li><strong>Chrome / Edge:</strong> Bấm nút bên dưới hoặc biểu tượng cài đặt ở thanh địa chỉ.</li>
+                <li><strong>Safari:</strong> Chọn <strong>Tệp (File)</strong> → <strong>Thêm vào Dock</strong>.</li>
+                <li>Mở nhanh ngay từ thanh Dock giống phần mềm gốc.</li>
               </ol>
               <button class="btn btn-primary" data-install-os="macos">⬇️ Cài đặt cho MacBook</button>
             </div>
@@ -902,26 +779,21 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">🔗 Cài nhanh sang điện thoại hoặc gửi cho nhân viên</div>
+              <div class="card-title">🔗 Quét mã QR cài nhanh sang điện thoại hoặc gửi nhân viên</div>
             </div>
             <div class="qr-share-box">
               <div class="qr-frame">
                 <img id="appQrImage" alt="Mã QR tải NQ Quản Lí Kho" />
-                <div class="qr-fallback" id="appQrFallback">
-                  Bật Internet để hiển thị mã QR quét nhanh sang điện thoại.
-                </div>
+                <div class="qr-fallback" id="appQrFallback">Bật Internet để hiển thị mã QR.</div>
               </div>
               <div style="flex:1; min-width:240px;">
                 <p style="font-size:14px; color:#334155; margin-bottom:12px;">
-                  <strong>Cách nhanh nhất để cài sang điện thoại:</strong> Mở camera điện thoại (hoặc Zalo quét mã) chiếu vào mã QR bên trái để mở thẳng trang tải phần mềm, hoặc bấm sao chép đường link bên dưới gửi cho nhân viên.
+                  Mở camera điện thoại quét mã QR bên trái hoặc sao chép link bên dưới để gửi cho nhân viên cài đặt.
                 </p>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <input type="text" id="shareAppUrlInput" readonly style="flex:1; min-width:200px; background:#f8fafc;" />
                   <button class="btn btn-primary" id="btnCopyAppLink">📋 Sao chép link tải</button>
                 </div>
-                <p style="font-size:12px; color:var(--muted); margin-top:10px;">
-                  Ưu điểm: Dung lượng siêu nhẹ (&lt;1 MB), không cần chờ duyệt qua CH Play/App Store, mỗi lần bạn nâng cấp tính năng mới trên hệ thống, tất cả thiết bị của khách sẽ tự động nhận bản cập nhật khi có mạng.
-                </p>
               </div>
             </div>
           </div>
@@ -930,7 +802,7 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD / EDIT PRODUCT -->
+  <!-- MODAL 1: ADD / EDIT PRODUCT -->
   <div class="modal-backdrop" id="productModal">
     <div class="modal">
       <div class="card-header" style="margin-bottom:12px;">
@@ -942,7 +814,10 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="prodSku">Mã sản phẩm / Mã vạch</label>
-            <input type="text" id="prodSku" placeholder="VD: SP001" required />
+            <div class="input-with-btn">
+              <input type="text" id="prodSku" placeholder="VD: 8934563..." required />
+              <button type="button" class="btn btn-outline btn-sm" id="btnScanProdSku" title="Quét mã vạch bằng camera">📷 Quét</button>
+            </div>
           </div>
           <div class="form-group">
             <label for="prodName">Tên sản phẩm</label>
@@ -953,7 +828,7 @@
         <div class="form-grid">
           <div class="form-group">
             <label for="prodUnit">Đơn vị tính</label>
-            <input type="text" id="prodUnit" placeholder="Cái / Hộp / Chai / Chiếc" value="Cái" required />
+            <input type="text" id="prodUnit" placeholder="Cái / Hộp / Chai" value="Cái" required />
           </div>
           <div class="form-group" id="prodExtraGroup">
             <label for="prodExtra" id="prodExtraLabel">Đặc tính ngành</label>
@@ -991,32 +866,109 @@
     </div>
   </div>
 
-  <!-- MODAL: INDUSTRY ONBOARDING -->
+  <!-- MODAL 2: SHOP & INDUSTRY SETUP -->
   <div class="modal-backdrop" id="setupModal">
     <div class="modal">
-      <h2 style="font-size:20px; margin-bottom:6px;">Chào mừng đến với NQ Quản Lí Kho</h2>
+      <h2 style="font-size:20px; margin-bottom:6px;">Thiết lập NQ Quản Lí Kho</h2>
       <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">
-        Chọn đúng mô hình kinh doanh để phần mềm tự động tối ưu giao diện và trường thông tin kho cho bạn.
+        Thông tin cửa hàng sẽ hiển thị tự động khi bạn in hóa đơn giao cho khách.
       </p>
 
       <div class="form-group">
-        <label for="setupShopName">Tên cửa hàng / Doanh nghiệp của bạn</label>
+        <label for="setupShopName">Tên cửa hàng / Doanh nghiệp *</label>
         <input type="text" id="setupShopName" placeholder="VD: Cửa hàng Minh Anh" value="NQ Quản Lí Kho" />
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="setupShopPhone">Số điện thoại (in lên hóa đơn)</label>
+          <input type="text" id="setupShopPhone" placeholder="VD: 0912.345.678" />
+        </div>
+        <div class="form-group">
+          <label for="setupShopAddress">Địa chỉ cửa hàng (in lên hóa đơn)</label>
+          <input type="text" id="setupShopAddress" placeholder="VD: 120 Nguyễn Trãi, Hà Nội" />
+        </div>
       </div>
 
       <label style="font-size:13px; font-weight:600; color:#334155;">Chọn ngành hàng đang kinh doanh:</label>
       <div class="industry-grid" id="industryOptions"></div>
 
       <button class="btn btn-primary" style="width:100%; margin-top:8px;" id="btnSaveSetup">
-        Bắt đầu sử dụng ngay
+        Lưu và Bắt đầu sử dụng
       </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: BARCODE CAMERA SCANNER -->
+  <div class="modal-backdrop" id="scannerModal">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:8px;">
+        <div class="card-title">📷 Quét mã vạch / Mã QR bằng Camera</div>
+        <button class="btn btn-outline btn-sm" id="btnCloseScannerModal">Đóng</button>
+      </div>
+      <p id="scannerStatusText" style="font-size:13px; color:var(--muted);">Đang mở camera...</p>
+      <div class="scanner-video-wrap" id="nativeScannerWrap" style="display:none;">
+        <video id="nativeScannerVideo" playsinline muted></video>
+        <div class="scanner-laser"></div>
+      </div>
+      <div id="html5QrReader" style="display:none; width:100%; margin:12px 0;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: PRINT INVOICE -->
+  <div class="modal-backdrop" id="printModal">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title">🖨️ Xem trước & In hóa đơn</div>
+        <button class="btn btn-outline btn-sm" id="btnClosePrintModal">Đóng</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <span style="font-size:13px; font-weight:600;">Khổ giấy:</span>
+        <button type="button" class="btn btn-primary btn-sm" data-paper="k80">In nhiệt K80</button>
+        <button type="button" class="btn btn-outline btn-sm" data-paper="k58">In nhiệt K58</button>
+        <button type="button" class="btn btn-outline btn-sm" data-paper="a4">Khổ A5 / A4</button>
+      </div>
+      <div class="print-preview-stage" id="printPreviewContainer"></div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="window.NQTools.closePrintModal()">Đóng</button>
+        <button type="button" class="btn btn-primary" id="btnExecutePrint">🖨️ In ngay / Lưu PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: LICENSE ACTIVATION -->
+  <div class="modal-backdrop" id="licenseModal">
+    <div class="modal">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div class="card-title">🔑 Kích hoạt Bản quyền NQ Quản Lí Kho</div>
+        <button class="btn btn-outline btn-sm" id="btnCloseLicenseModal">Đóng</button>
+      </div>
+
+      <div id="licCurrentStatusBox" class="insight-item warn" style="margin-bottom:14px;"></div>
+
+      <label style="font-size:13px; font-weight:600; color:#334155;">Mã máy của thiết bị này (gửi mã này khi mua bản quyền):</label>
+      <div class="device-id-pill">
+        <code id="licDeviceId">NQ-XXXX-XXXX</code>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCopyDeviceId">📋 Sao chép</button>
+      </div>
+
+      <form id="licenseForm">
+        <div class="form-group">
+          <label for="licKeyInput">Dán Mã kích hoạt bản quyền (bắt đầu bằng NQPRO-...):</label>
+          <textarea id="licKeyInput" rows="3" placeholder="NQPRO-..." required></textarea>
+        </div>
+        <div id="licMessage" style="font-size:13px; font-weight:600; min-height:20px; margin-bottom:10px;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">🔓 Kích hoạt bản quyền ngay</button>
+      </form>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script src="./db.js"></script>
+  <script src="./license.js"></script>
+  <script src="./scanner-print.js"></script>
   <script src="./app.js"></script>
   <script src="./install.js"></script>
+  <script src="./ai-assistant.js"></script>
 </body>
 </html>
