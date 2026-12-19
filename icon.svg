@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="76" y="76" width="360" height="360" rx="68" fill="none" stroke="#60a5fa" stroke-width="14" stroke-opacity="0.35" />
+  <text x="256" y="295" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="185" font-weight="800" fill="#ffffff" letter-spacing="-6">NQ</text>
+  <text x="256" y="378" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="44" font-weight="700" fill="#93c5fd" letter-spacing="6">KHO PRO</text>
+</svg>
