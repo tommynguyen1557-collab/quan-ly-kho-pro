@@ -83,7 +83,6 @@
     fallbackWrap.style.display = 'none';
     fallbackWrap.innerHTML = '';
 
-    // Ưu tiên 1: Bộ giải mã Native BarcodeDetector (chạy Offline 100% siêu nhanh)
     let useNative = false;
     let supportedFormats = [];
     if ('BarcodeDetector' in window) {
@@ -122,7 +121,6 @@
       }
     }
 
-    // Ưu tiên 2: Thư viện dự phòng html5-qrcode (cho iPhone Safari / Firefox)
     const loaded = await loadHtml5QrScript();
     if (!loaded || !window.Html5Qrcode) {
       statusEl.innerHTML =
@@ -146,7 +144,7 @@
     }
   }
 
-  // ===================== 3. IN HÓA ĐƠN (K80 / K58 / A4) =====================
+  // ===================== 3. IN HÓA ĐƠN ĐA MÓN (K80 / K58 / A4) =====================
   let currentPrintData = null;
   let currentPaperSize = 'k80';
 
@@ -167,16 +165,92 @@
     const widthCss = paper === 'k58' ? '56mm' : paper === 'k80' ? '76mm' : '100%';
     const fontSize = paper === 'k58' ? '11px' : paper === 'k80' ? '12.5px' : '14px';
 
-    const title = data.tx.type === 'in' ? 'PHIẾU NHẬP KHO' : 'HÓA ĐƠN BÁN HÀNG';
-    const codePrefix = data.tx.type === 'in' ? 'PN' : 'HD';
-    const receiptNo = `${codePrefix}${String(data.tx.id || 1).padStart(5, '0')}`;
-    const dt = new Date(data.tx.timestamp).toLocaleString('vi-VN', {
+    const tx = data.tx;
+    const title = tx.type === 'in' ? 'PHIẾU NHẬP KHO' : 'HÓA ĐƠN BÁN HÀNG';
+    const codePrefix = tx.type === 'in' ? 'PN' : 'HD';
+    const receiptNo = `${codePrefix}${String(tx.id || 1).padStart(5, '0')}`;
+    const dt = new Date(tx.timestamp).toLocaleString('vi-VN', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
     });
+
+    const items =
+      Array.isArray(tx.items) && tx.items.length > 0
+        ? tx.items
+        : [
+            {
+              name: tx.productName,
+              qty: tx.qty,
+              unitPrice: tx.unitPrice,
+              lineTotal: tx.totalAmount
+            }
+          ];
+
+    const rowsHtml = items
+      .map(
+        (item) => `
+      <tr style="border-bottom:1px dotted #cbd5e1;">
+        <td style="padding:5px 2px; font-weight:600;">${esc(item.name)}</td>
+        <td style="text-align:center; padding:5px 2px;">${item.qty}</td>
+        <td style="text-align:right; padding:5px 2px;">${(Number(item.unitPrice) || 0).toLocaleString('vi-VN')}</td>
+        <td style="text-align:right; padding:5px 2px; font-weight:700;">${(Number(item.lineTotal) || 0).toLocaleString('vi-VN')}</td>
+      </tr>
+    `
+      )
+      .join('');
+
+    const hasDiscount = Number(tx.discountAmount) > 0;
+    const subtotalVal = Number(tx.subtotal) || Number(tx.totalAmount) || 0;
+
+    let payDetailsHtml = '';
+    if (tx.paymentMethod === 'cash') {
+      payDetailsHtml = `
+        <div style="margin-top:6px; font-size:0.9em; color:#334155;">
+          <div style="display:flex; justify-content:space-between;"><span>Hình thức:</span><strong>Tiền mặt</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Khách đưa:</span><span>${fmtMoney(tx.cashReceived || tx.totalAmount)}</span></div>
+          <div style="display:flex; justify-content:space-between;"><span>Tiền thừa:</span><span>${fmtMoney(tx.changeAmount || 0)}</span></div>
+        </div>
+      `;
+    } else if (tx.paymentMethod === 'transfer') {
+      payDetailsHtml = `
+        <div style="margin-top:6px; font-size:0.9em; color:#334155;">
+          <div style="display:flex; justify-content:space-between;"><span>Hình thức:</span><strong>Chuyển khoản (VietQR)</strong></div>
+        </div>
+      `;
+    } else if (tx.paymentMethod === 'debt') {
+      payDetailsHtml = `
+        <div style="margin-top:6px; font-size:0.9em; color:#334155;">
+          <div style="display:flex; justify-content:space-between;"><span>Hình thức:</span><strong>Ghi nợ</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Đã thanh toán:</span><span>${fmtMoney(tx.paidAmount || 0)}</span></div>
+          <div style="display:flex; justify-content:space-between; color:#b91c1c; font-weight:700;"><span>Còn nợ:</span><span>${fmtMoney(tx.debtAmount || 0)}</span></div>
+        </div>
+      `;
+    }
+
+    // Optional VietQR on printed receipt
+    let qrHtml = '';
+    const bankCfg = window.NQPOS ? window.NQPOS.getBankConfig() : null;
+    const qrAmount = tx.paymentMethod === 'debt' ? Number(tx.debtAmount) || 0 : Number(tx.totalAmount) || 0;
+    if (
+      tx.type === 'out' &&
+      bankCfg &&
+      bankCfg.bankId &&
+      bankCfg.accountNo &&
+      qrAmount > 0 &&
+      (tx.paymentMethod === 'transfer' || tx.paymentMethod === 'debt') &&
+      navigator.onLine
+    ) {
+      const qrUrl = window.NQPOS.buildVietQrUrl(bankCfg, qrAmount, `TT ${receiptNo}`);
+      qrHtml = `
+        <div style="text-align:center; margin-top:10px; padding-top:8px; border-top:1px dashed #cbd5e1;">
+          <div style="font-size:0.85em; font-weight:700; margin-bottom:4px;">Quét mã VietQR thanh toán</div>
+          <img src="${qrUrl}" style="width:${paper === 'k58' ? '120px' : '150px'}; max-width:100%;" />
+        </div>
+      `;
+    }
 
     return `
       <div style="width:${widthCss}; max-width:${isThermal ? widthCss : '680px'}; margin:0 auto; font-family:system-ui,-apple-system,sans-serif; color:#0f172a; font-size:${fontSize}; line-height:1.45; background:#fff; padding:${isThermal ? '6px' : '18px'};">
@@ -187,12 +261,17 @@
         </div>
 
         <div style="text-align:center; font-weight:800; font-size:1.15em; margin-bottom:6px;">${title}</div>
-        <div style="display:flex; justify-content:space-between; font-size:0.9em; margin-bottom:8px; color:#334155;">
+        <div style="display:flex; justify-content:space-between; font-size:0.9em; margin-bottom:4px; color:#334155;">
           <span>Số: <strong>${receiptNo}</strong></span>
           <span>${dt}</span>
         </div>
+        ${
+          tx.customerName
+            ? `<div style="font-size:0.9em; margin-bottom:6px; color:#334155;">Khách hàng: <strong>${esc(tx.customerName)}</strong>${tx.customerPhone ? ` (${esc(tx.customerPhone)})` : ''}</div>`
+            : ''
+        }
 
-        <table style="width:100%; border-collapse:collapse; margin-bottom:10px; font-size:0.95em;">
+        <table style="width:100%; border-collapse:collapse; margin-bottom:8px; font-size:0.94em;">
           <thead>
             <tr style="border-top:1px dashed #334155; border-bottom:1px dashed #334155;">
               <th style="text-align:left; padding:5px 2px;">Tên hàng</th>
@@ -201,22 +280,31 @@
               <th style="text-align:right; padding:5px 2px;">T.Tiền</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td style="padding:6px 2px; font-weight:600;">${esc(data.tx.productName)}</td>
-              <td style="text-align:center; padding:6px 2px;">${data.tx.qty}</td>
-              <td style="text-align:right; padding:6px 2px;">${(Number(data.tx.unitPrice) || 0).toLocaleString('vi-VN')}</td>
-              <td style="text-align:right; padding:6px 2px; font-weight:700;">${(Number(data.tx.totalAmount) || 0).toLocaleString('vi-VN')}</td>
-            </tr>
-          </tbody>
+          <tbody>${rowsHtml}</tbody>
         </table>
 
-        <div style="border-top:1px dashed #334155; padding-top:8px; display:flex; justify-content:space-between; align-items:center; font-size:1.15em; font-weight:800;">
-          <span>TỔNG CỘNG:</span>
-          <span>${fmtMoney(data.tx.totalAmount)}</span>
+        <div style="border-top:1px dashed #334155; padding-top:6px;">
+          ${
+            hasDiscount
+              ? `
+                <div style="display:flex; justify-content:space-between; font-size:0.92em; margin-bottom:3px;">
+                  <span>Tạm tính:</span><span>${fmtMoney(subtotalVal)}</span>
+                </div>
+                <div style="display:flex; justify-content:space-between; font-size:0.92em; margin-bottom:4px; color:#b45309;">
+                  <span>Chiết khấu:</span><span>-${fmtMoney(tx.discountAmount)}</span>
+                </div>
+              `
+              : ''
+          }
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:1.15em; font-weight:800;">
+            <span>TỔNG CỘNG:</span>
+            <span>${fmtMoney(tx.totalAmount)}</span>
+          </div>
+          ${payDetailsHtml}
         </div>
 
-        ${data.tx.note ? `<div style="margin-top:8px; font-size:0.9em;"><strong>Ghi chú:</strong> ${esc(data.tx.note)}</div>` : ''}
+        ${tx.note && !tx.isPosOrder ? `<div style="margin-top:8px; font-size:0.9em;"><strong>Ghi chú:</strong> ${esc(tx.note)}</div>` : ''}
+        ${qrHtml}
 
         <div style="text-align:center; border-top:1px dashed #94a3b8; margin-top:12px; padding-top:8px; font-size:0.85em; color:#475569;">
           <div>Cảm ơn Quý khách và hẹn gặp lại!</div>
@@ -287,7 +375,7 @@
     setTimeout(() => {
       iframe.contentWindow.focus();
       iframe.contentWindow.print();
-    }, 250);
+    }, 350);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
